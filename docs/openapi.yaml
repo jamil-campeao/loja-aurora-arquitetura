@@ -312,7 +312,7 @@ components:
           enum: [em_processamento, confirmado, recusado, cancelado]
         motivoRecusa:
           type: string
-          enum: [estoque_insuficiente, pagamento_recusado]
+          enum: [estoque_insuficiente, pagamento_recusado, prazo_esgotado, dependencia_indisponivel]
         itens:
           type: array
           items:
