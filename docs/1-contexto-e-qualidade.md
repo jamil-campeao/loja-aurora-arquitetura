@@ -127,11 +127,9 @@ As medidas abaixo são metas escolhidas para este projeto. O enunciado fornece o
 
 ## 1.6 Como verificar
 
-| Cenário | Evidência prevista |
-|---|---|
-| Q1 | Teste de carga a 240 pedidos por minuto e 400 visualizações por segundo, com p95 e taxa de erro |
-| Q2 | Teste de concorrência sobre a última unidade: uma reserva, demais recusadas |
-| Q3 | Teste de contrato no CI e chamada com versão abaixo da mínima recebendo o código de atualização |
-| Q4 | Revisão das alterações de uma integração: arquivos tocados e componentes reimplantados |
-
-Essas verificações são previstas. Nenhuma foi executada até aqui.
+| Cenário | Verificação | Situação |
+|---|---|---|
+| Q1 | Teste de carga a 240 pedidos por minuto e 400 visualizações por segundo, com p95 e taxa de erro | Não executado |
+| Q2 | Concorrência sobre a última unidade: uma reserva, demais recusadas | Executada na [PoC 2](../poc/2-fechamento-de-pedido/evidencia.md), com SQLite; a defasagem da vitrine não foi medida |
+| Q3 | Chamada com versão abaixo da mínima recebendo o código de atualização, e teste de contrato no CI | Chamada executada na [PoC 1](../poc/1-api-de-pedidos/evidencia.md); não há CI |
+| Q4 | Revisão das alterações de uma integração: arquivos tocados e componentes reimplantados | Não executada |

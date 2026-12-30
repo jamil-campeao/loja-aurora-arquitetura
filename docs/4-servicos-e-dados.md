@@ -115,7 +115,7 @@ Os valores são pontos de partida, a calibrar com medições.
 |---|---|---|---|---|
 | Autorizar pagamento (na requisição) | 1,5 s | Nenhuma na requisição | Abre após 5 falhas seguidas; testa de novo após 30 s | Sem resposta: 202. Disjuntor aberto: 503 |
 | Consultar ou cancelar pagamento (worker) | 3 s | 5, com espera exponencial e variação aleatória | O mesmo do provedor | `requer_intervencao` |
-| Solicitar remessa | 3 s | 5, com espera exponencial | Abre após 5 falhas; 60 s | Remessa fica pendente e é retomada; a venda continua (I4) |
+| Solicitar remessa | 3 s | 5, com espera exponencial | Abre após 5 falhas; 60 s | Remessa fica pendente; a mensagem vai para a DLQ e é reprocessada. A venda continua (I4) |
 | Emitir nota fiscal | 5 s | 5, com espera exponencial | Abre após 5 falhas; 60 s | Mensagem vai para a DLQ |
 
 - Só se repete operação idempotente ou protegida por chave.
