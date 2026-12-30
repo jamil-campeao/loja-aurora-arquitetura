@@ -1,0 +1,100 @@
+asyncapi: 3.0.0
+info:
+  title: Loja Aurora - PedidoConfirmado
+  version: 1.0.0
+  description: |
+    Fato publicado quando um pedido tem estoque reservado e pagamento autorizado.
+    Entrega pelo menos uma vez: o consumidor deve descartar `eventoId` repetido.
+    Campos novos e opcionais podem surgir em v1 e devem ser ignorados por quem não os usa.
+    Remover campo, torná-lo obrigatório ou mudar seu significado exige PedidoConfirmado.v2.
+    O evento não carrega nome, endereço nem contato do cliente.
+defaultContentType: application/json
+channels:
+  pedidoConfirmado:
+    address: pedido.confirmado.v1
+    description: Chave de roteamento na exchange de tópico `loja.eventos`.
+    messages:
+      PedidoConfirmado:
+        $ref: "#/components/messages/PedidoConfirmado"
+operations:
+  publicarPedidoConfirmado:
+    action: send
+    channel:
+      $ref: "#/channels/pedidoConfirmado"
+    summary: O módulo Pedidos publica a partir do outbox.
+components:
+  messages:
+    PedidoConfirmado:
+      name: PedidoConfirmado.v1
+      payload:
+        $ref: "#/components/schemas/Envelope"
+      examples:
+        - name: umItem
+          payload:
+            eventoId: 6f1c2b9e-3a54-4f7a-9d0e-1b2c3d4e5f60
+            tipo: PedidoConfirmado.v1
+            ocorridoEm: "2026-12-30T12:00:00Z"
+            produtor: pedidos
+            correlacaoId: demo-correlacao-001
+            dados:
+              pedidoId: e8d6deca-60ff-40a8-b40f-021cf4afd7c3
+              itens:
+                - sku: SKU-PANELA
+                  quantidade: 1
+                  precoUnitarioCentavos: 8990
+              totalCentavos: 8990
+              moeda: BRL
+  schemas:
+    Envelope:
+      type: object
+      required: [eventoId, tipo, ocorridoEm, produtor, correlacaoId, dados]
+      properties:
+        eventoId:
+          type: string
+          format: uuid
+          description: Identidade usada na deduplicação. Não muda em reenvios.
+        tipo:
+          type: string
+          const: PedidoConfirmado.v1
+        ocorridoEm:
+          type: string
+          format: date-time
+        produtor:
+          type: string
+          const: pedidos
+        correlacaoId:
+          type: string
+          maxLength: 64
+        traceparent:
+          type: string
+          description: Contexto de trace no padrão W3C.
+        dados:
+          $ref: "#/components/schemas/Dados"
+    Dados:
+      type: object
+      required: [pedidoId, itens, totalCentavos, moeda]
+      properties:
+        pedidoId:
+          type: string
+          format: uuid
+        itens:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [sku, quantidade, precoUnitarioCentavos]
+            properties:
+              sku:
+                type: string
+              quantidade:
+                type: integer
+                minimum: 1
+              precoUnitarioCentavos:
+                type: integer
+                minimum: 0
+        totalCentavos:
+          type: integer
+          minimum: 0
+        moeda:
+          type: string
+          const: BRL
