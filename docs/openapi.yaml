@@ -1,0 +1,369 @@
+openapi: 3.1.0
+info:
+  title: Loja Aurora - API de Pedidos
+  version: 1.0.0
+  description: |
+    Fechamento e consulta de pedidos para site, aplicativo, marketplace e atendimento.
+    Mudanças aditivas permanecem em /v1. Clientes devem ignorar campos desconhecidos e
+    tratar valores novos de `estado` como `em_processamento`.
+servers:
+  - url: https://api.lojaaurora.example/v1
+    description: Produção (endereço ilustrativo)
+  - url: http://localhost:8000/v1
+    description: Gateway local da PoC 1
+security:
+  - bearerAuth: []
+paths:
+  /pedidos:
+    post:
+      operationId: criarPedido
+      summary: Finaliza a compra
+      description: |
+        Exige o escopo `pedidos:escrever`. A mesma `Idempotency-Key`, do mesmo consumidor
+        e com o mesmo corpo, devolve o mesmo pedido por 24 horas.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/CorrelationId"
+        - $ref: "#/components/parameters/AppVersion"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NovoPedido"
+      responses:
+        "201":
+          description: Estoque reservado e pagamento autorizado; pedido confirmado.
+          headers:
+            Location:
+              $ref: "#/components/headers/Location"
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Pedido"
+        "202":
+          description: Pedido aceito, ainda em processamento. Acompanhar em `Location`.
+          headers:
+            Location:
+              $ref: "#/components/headers/Location"
+            Retry-After:
+              $ref: "#/components/headers/RetryAfter"
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Pedido"
+        "400":
+          $ref: "#/components/responses/RequisicaoInvalida"
+        "401":
+          $ref: "#/components/responses/NaoAutenticado"
+        "403":
+          $ref: "#/components/responses/SemPermissao"
+        "409":
+          description: "`estoque_insuficiente` ou `requisicao_em_andamento`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroAPI"
+        "422":
+          description: "`pagamento_recusado` ou `chave_idempotencia_reutilizada`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroAPI"
+        "426":
+          $ref: "#/components/responses/AtualizacaoObrigatoria"
+        "429":
+          $ref: "#/components/responses/LimiteExcedido"
+        "503":
+          $ref: "#/components/responses/DependenciaIndisponivel"
+    get:
+      operationId: listarPedidos
+      summary: Lista os pedidos visíveis ao consumidor
+      description: Exige o escopo `pedidos:ler`. Paginação por cursor, do mais recente ao mais antigo.
+      parameters:
+        - name: cursor
+          in: query
+          schema:
+            type: string
+        - name: limite
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - $ref: "#/components/parameters/CorrelationId"
+        - $ref: "#/components/parameters/AppVersion"
+      responses:
+        "200":
+          description: Página de pedidos.
+          headers:
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginaPedidos"
+        "400":
+          $ref: "#/components/responses/RequisicaoInvalida"
+        "401":
+          $ref: "#/components/responses/NaoAutenticado"
+        "403":
+          $ref: "#/components/responses/SemPermissao"
+        "426":
+          $ref: "#/components/responses/AtualizacaoObrigatoria"
+        "429":
+          $ref: "#/components/responses/LimiteExcedido"
+  /pedidos/{pedidoId}:
+    get:
+      operationId: consultarPedido
+      summary: Consulta um pedido
+      description: Exige o escopo `pedidos:ler`. Um cliente só enxerga os próprios pedidos.
+      parameters:
+        - name: pedidoId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - $ref: "#/components/parameters/CorrelationId"
+        - $ref: "#/components/parameters/AppVersion"
+      responses:
+        "200":
+          description: Pedido encontrado.
+          headers:
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Pedido"
+        "401":
+          $ref: "#/components/responses/NaoAutenticado"
+        "403":
+          $ref: "#/components/responses/SemPermissao"
+        "404":
+          description: "`pedido_nao_encontrado`. Também usado para pedido de outro cliente."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroAPI"
+        "426":
+          $ref: "#/components/responses/AtualizacaoObrigatoria"
+        "429":
+          $ref: "#/components/responses/LimiteExcedido"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Gerada pelo cliente, uma por intenção de compra.
+      schema:
+        type: string
+        format: uuid
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      description: Gerado pelo gateway quando ausente.
+      schema:
+        type: string
+        maxLength: 64
+    AppVersion:
+      name: X-App-Version
+      in: header
+      required: false
+      description: Enviada pelo aplicativo móvel. Abaixo da mínima, a resposta é 426.
+      schema:
+        type: string
+        pattern: '^\d+\.\d+\.\d+$'
+  headers:
+    Location:
+      description: Endereço do pedido.
+      schema:
+        type: string
+        format: uri-reference
+    RetryAfter:
+      description: Segundos a aguardar.
+      schema:
+        type: integer
+        minimum: 1
+    CorrelationId:
+      description: Identificador para rastrear a requisição.
+      schema:
+        type: string
+  responses:
+    RequisicaoInvalida:
+      description: "`requisicao_invalida`."
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErroAPI"
+    NaoAutenticado:
+      description: Credencial ausente ou inválida. Emitido pelo gateway.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErroBorda"
+    SemPermissao:
+      description: "`sem_permissao`. Credencial válida sem o escopo necessário."
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErroAPI"
+    AtualizacaoObrigatoria:
+      description: "`atualizacao_obrigatoria`. Versão do aplicativo abaixo da mínima."
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErroAPI"
+    LimiteExcedido:
+      description: Cota do consumidor esgotada. Emitido pelo gateway.
+      headers:
+        Retry-After:
+          $ref: "#/components/headers/RetryAfter"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErroBorda"
+    DependenciaIndisponivel:
+      description: "`dependencia_indisponivel`. Nenhum pedido foi confirmado; repetir com a mesma chave."
+      headers:
+        Retry-After:
+          $ref: "#/components/headers/RetryAfter"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErroAPI"
+  schemas:
+    NovoPedido:
+      type: object
+      additionalProperties: false
+      required: [itens, enderecoEntrega, tokenPagamento]
+      properties:
+        itens:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            $ref: "#/components/schemas/ItemSolicitado"
+        enderecoEntrega:
+          $ref: "#/components/schemas/Endereco"
+        tokenPagamento:
+          type: string
+          description: Token emitido pelo provedor de pagamento. Dados de cartão nunca são enviados.
+    ItemSolicitado:
+      type: object
+      additionalProperties: false
+      required: [sku, quantidade]
+      properties:
+        sku:
+          type: string
+        quantidade:
+          type: integer
+          minimum: 1
+    Endereco:
+      type: object
+      required: [cep, logradouro, numero, cidade, uf]
+      properties:
+        cep:
+          type: string
+          pattern: '^\d{8}$'
+        logradouro:
+          type: string
+        numero:
+          type: string
+        complemento:
+          type: string
+        cidade:
+          type: string
+        uf:
+          type: string
+          pattern: '^[A-Z]{2}$'
+    Dinheiro:
+      type: object
+      required: [centavos, moeda]
+      properties:
+        centavos:
+          type: integer
+          minimum: 0
+        moeda:
+          type: string
+          const: BRL
+    Pedido:
+      type: object
+      required: [id, estado, itens, total, criadoEm]
+      properties:
+        id:
+          type: string
+          format: uuid
+        estado:
+          type: string
+          enum: [em_processamento, confirmado, recusado, cancelado]
+        motivoRecusa:
+          type: string
+          enum: [estoque_insuficiente, pagamento_recusado]
+        itens:
+          type: array
+          items:
+            type: object
+            required: [sku, quantidade, precoUnitario]
+            properties:
+              sku:
+                type: string
+              quantidade:
+                type: integer
+              precoUnitario:
+                $ref: "#/components/schemas/Dinheiro"
+        total:
+          $ref: "#/components/schemas/Dinheiro"
+        criadoEm:
+          type: string
+          format: date-time
+    PaginaPedidos:
+      type: object
+      required: [dados]
+      properties:
+        dados:
+          type: array
+          items:
+            $ref: "#/components/schemas/Pedido"
+        proximoCursor:
+          type: string
+          description: Ausente na última página.
+    ErroAPI:
+      type: object
+      required: [codigo, mensagem]
+      properties:
+        codigo:
+          type: string
+        mensagem:
+          type: string
+        detalhes:
+          type: array
+          items:
+            type: object
+            properties:
+              campo:
+                type: string
+              problema:
+                type: string
+        correlacaoId:
+          type: string
+    ErroBorda:
+      type: object
+      description: Formato emitido pelo gateway.
+      required: [message]
+      properties:
+        message:
+          type: string
