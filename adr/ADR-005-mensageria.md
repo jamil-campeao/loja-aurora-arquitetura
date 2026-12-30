@@ -63,7 +63,7 @@ Daí vêm duas conclusões:
 ## Evidências
 
 - [Parte 6](../docs/6-eventos.md) e [contrato](../docs/pedido-confirmado.yaml).
-- Previstas na PoC 2 e ainda não executadas: mensagem repetida com uma só nota e mensagem inválida na DLQ. A PoC 3 exercita a DLQ em funções, com outra tecnologia.
+- [PoC 2](../poc/2-fechamento-de-pedido/evidencia.md): mensagem repetida com uma só nota, mensagem inválida na DLQ e novas tentativas. A [PoC 3](../poc/3-implantacao/evidencia.md) exercita a DLQ em funções, com outra tecnologia.
 
 ## Revisão
 

@@ -75,7 +75,8 @@ O caso não prova que monólitos são melhores que microsserviços. Ele trata de
 ## Evidências
 
 - [Diagrama de módulos e regras de fronteira](../docs/2-estilo-e-estrutura.md).
-- Previstas e ainda não executadas: verificação de fronteiras no CI e teste de carga do cenário Q1.
+- A [PoC 1](../poc/1-api-de-pedidos/evidencia.md) verifica por teste a dependência entre camadas, não as fronteiras entre os oito módulos.
+- Não executados: verificação de fronteiras entre módulos com `import-linter` e teste de carga do cenário Q1.
 
 ## Revisão
 

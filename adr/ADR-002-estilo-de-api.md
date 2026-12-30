@@ -65,7 +65,7 @@ O caso também separa o limite de taxa, que protege a infraestrutura, do teto de
 ## Evidências
 
 - [openapi.yaml](../docs/openapi.yaml) e [parte 3](../docs/3-apis-e-integracoes.md).
-- Previstas para a PoC 1 e ainda não executadas: contrato validado, mesmo pedido para a mesma chave e respostas 200, 401, 403 e 429.
+- [PoC 1](../poc/1-api-de-pedidos/evidencia.md): respostas conferidas contra o contrato, mesmo pedido para a mesma chave, 200, 401, 403, 429 e 426. A latência não foi medida.
 
 ## Revisão
 

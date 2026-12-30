@@ -71,7 +71,7 @@ O caso também mostra que reescrever leva anos. Por isso a migração é por par
 
 - [Parte 4](../docs/4-servicos-e-dados.md).
 - [PoC 1](../poc/1-api-de-pedidos/evidencia.md): recusa de pagamento libera a reserva. Usa dados em memória, portanto não demonstra o PostgreSQL.
-- Previstas na PoC 2 e ainda não executadas: compensação, disjuntor aberto e `requer_intervencao`.
+- [PoC 2](../poc/2-fechamento-de-pedido/evidencia.md): compensação, disjuntor aberto, `requer_intervencao` e disputa pela última unidade. Usa SQLite e não tem worker que retome SAGAs.
 - Previsto: teste de carga da vitrine durante o fechamento de pedidos.
 
 ## Revisão

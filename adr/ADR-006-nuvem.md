@@ -71,7 +71,7 @@ A escala do iFood é muito maior, e os números vêm de fornecedores. O caso nã
 ## Evidências
 
 - [Parte 7](../docs/7-nuvem-e-implantacao.md).
-- Previstas na [PoC 3](../poc/3-implantacao/) e ainda não executadas: Pod recriado, rollout undo, miniatura gerada e mensagem na DLQ.
+- [PoC 3](../poc/3-implantacao/evidencia.md): Pod recriado, `rollout undo`, miniatura gerada e mensagem na DLQ, em cluster local de um nó e AWS simulada.
 - Não demonstrados: falha de zona, carga no pico e custo.
 
 ## Revisão
