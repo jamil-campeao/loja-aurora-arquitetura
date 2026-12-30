@@ -1,0 +1,50 @@
+name: loja-aurora-poc1
+
+services:
+  config:
+    build: .
+    image: loja-aurora-poc1
+    command: python gerar_config.py
+    volumes: [gerado:/gerado]
+
+  api:
+    image: loja-aurora-poc1
+    # Sem porta publicada: a única entrada é o gateway.
+    environment:
+      ARQUIVO_SEGREDOS: /gerado/segredos.json
+      VERSAO_MINIMA_APP: "2.0.0"
+    volumes: [gerado:/gerado:ro]
+    depends_on:
+      config: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/saude')"]
+      interval: 3s
+      retries: 20
+
+  gateway:
+    image: kong:3.9
+    environment:
+      KONG_DATABASE: "off"
+      KONG_DECLARATIVE_CONFIG: /gerado/kong.yml
+      KONG_ADMIN_LISTEN: "off"
+    ports: ["127.0.0.1:8000:8000"]
+    volumes: [gerado:/gerado:ro]
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "kong", "health"]
+      interval: 3s
+      retries: 20
+
+  demo:
+    image: loja-aurora-poc1
+    profiles: [demo]
+    command: python demo.py
+    volumes:
+      - gerado:/gerado:ro
+      - ../../docs/openapi.yaml:/contrato/openapi.yaml:ro
+    depends_on:
+      gateway: {condition: service_healthy}
+
+volumes:
+  gerado:
