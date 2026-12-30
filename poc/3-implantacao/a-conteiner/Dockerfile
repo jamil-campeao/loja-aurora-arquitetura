@@ -1,0 +1,7 @@
+FROM python:3.13-slim
+ARG VERSAO
+ENV VERSAO=$VERSAO PYTHONUNBUFFERED=1
+WORKDIR /srv
+COPY app.py .
+USER 10001
+CMD ["python", "app.py"]
