@@ -1,0 +1,46 @@
+name: loja-aurora-poc2
+
+# Usuário e senha valem só neste ambiente local; o broker não publica portas.
+x-ambiente: &ambiente
+  AMQP_URL: amqp://poc:poc-local@broker:5672/
+  BANCO_PEDIDOS: /dados/pedidos.db
+  BANCO_NOTAS: /dados/notas.db
+  CONTRATO: /contrato/pedido-confirmado.yaml
+
+services:
+  broker:
+    image: rabbitmq:4-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: poc
+      RABBITMQ_DEFAULT_PASS: poc-local
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 3s
+      retries: 40
+
+  nota-fiscal:
+    build: .
+    image: loja-aurora-poc2
+    command: python -m loja.consumidor
+    environment: *ambiente
+    volumes:
+      - dados:/dados
+      - ../../docs/pedido-confirmado.yaml:/contrato/pedido-confirmado.yaml:ro
+    depends_on:
+      broker: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "test", "-f", "/tmp/pronto"]
+      interval: 2s
+      retries: 30
+
+  demo:
+    image: loja-aurora-poc2
+    profiles: [demo]
+    command: python demo.py
+    environment: *ambiente
+    volumes: [dados:/dados]
+    depends_on:
+      nota-fiscal: {condition: service_healthy}
+
+volumes:
+  dados:
