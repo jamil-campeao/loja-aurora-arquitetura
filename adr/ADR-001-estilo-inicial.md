@@ -19,6 +19,10 @@ Este registro decide a organização inicial do backend. Persistência, comunica
 
 ## Alternativas
 
+### Manter a aplicação atual
+
+A aplicação única segue como está, corrigindo os incidentes um a um. Evita o custo e o risco de migrar. Os incidentes mostram que ela disputa recursos entre capacidades, vende itens esgotados e para junto com a transportadora. A estrutura interna dela não é conhecida, então a avaliação abaixo se baseia só nesses incidentes.
+
 ### Camadas
 
 Apresentação, aplicação, domínio e persistência para o sistema inteiro. É a opção mais simples de construir e operar. Não cria fronteira entre capacidades: uma mudança em entrega atravessa as mesmas camadas que pedidos, e os três times disputam os mesmos arquivos.
@@ -34,6 +38,20 @@ Um implantável com um módulo por capacidade, interface pública, um único esc
 ### Microsserviços desde o início
 
 Cada capacidade como serviço com dados próprios. Dá autonomia de implantação e escala independente. Exige operar rede, falha parcial, várias esteiras e consistência distribuída com uma equipe sem especialistas em infraestrutura, antes de as fronteiras terem sido testadas.
+
+### Comparação pelas mesmas forças
+
+**Sim**: atende. **Parte**: atende com ressalva. **Não**: não atende. A avaliação é qualitativa, sem medição.
+
+| Alternativa | Operação | Fronteiras | Modificabilidade (Q4) | Consistência (Q2) | Autonomia dos times |
+|---|---|---|---|---|---|
+| Manter a aplicação atual | Sim | Não | Não | Não | Não |
+| Camadas | Sim | Não | Parte | Sim | Não |
+| Microkernel | Sim | Parte | Sim | Sim | Parte |
+| **Monólito modular** | Sim | Sim | Sim | Sim | Parte |
+| Microsserviços | Não | Sim | Sim | Parte | Sim |
+
+**O que decide:** contra o microkernel, as fronteiras entre as capacidades principais; contra os microsserviços, a operação. **Custo aceito:** autonomia apenas parcial dos times.
 
 ## Decisão
 

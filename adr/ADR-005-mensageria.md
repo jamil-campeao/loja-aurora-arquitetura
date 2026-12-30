@@ -14,6 +14,7 @@ Depois de confirmado o pedido, três módulos reagem: Nota fiscal, Entrega e Not
 - Falha de um consumidor não afeta os outros.
 - Pouca operação para a equipe.
 - Dado pessoal fora das filas.
+- **Portabilidade:** o mesmo broker em produção e no ambiente local, sem depender de um provedor.
 
 ## Alternativas
 
@@ -24,6 +25,20 @@ Depois de confirmado o pedido, três módulos reagem: Nota fiscal, Entrega e Not
 | **RabbitMQ gerenciado** | Cópia por consumidor, DLQ e roteamento | Sem releitura do histórico |
 | Kafka gerenciado | Retenção, releitura e ordem por partição | Custo e complexidade sem uso para a releitura neste volume |
 | SNS com SQS | Totalmente gerenciado, com DLQ | Maior dependência do provedor, sem releitura |
+
+### Comparação pelas mesmas forças
+
+**Sim**: atende. **Parte**: atende com ressalva. **Não**: não atende. A avaliação é qualitativa, sem medição.
+
+| Alternativa | Sem perda | Efeito único | Isolamento entre consumidores | Operação | Dado pessoal | Portabilidade |
+|---|---|---|---|---|---|---|
+| Chamada direta | Não | Não | Não | Sim | Sim | Sim |
+| Outbox lido no banco | Sim | Parte | Parte | Parte | Sim | Sim |
+| **RabbitMQ** | Sim | Sim | Sim | Parte | Sim | Sim |
+| Kafka | Sim | Sim | Sim | Não | Sim | Sim |
+| SNS com SQS | Sim | Sim | Sim | Sim | Sim | Não |
+
+**O que decide:** SNS com SQS é melhor em operação. O RabbitMQ foi escolhido pela portabilidade. **Custo aceito:** administrar filas, filas de espera e DLQs em um broker, ainda que gerenciado. Se a portabilidade perder importância, SNS com SQS é a primeira alternativa a reavaliar.
 
 ## Decisão
 

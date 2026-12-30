@@ -26,6 +26,19 @@ Site, aplicativo e um marketplace parceiro consomem o backend. Coletores do cent
 
 Para a resposta de "Finalizar compra": sempre síncrona (um provedor lento ameaça o Q1), sempre assíncrona com 202 (o cliente sempre consulta de novo) ou 201 no prazo e 202 quando demorar.
 
+### Comparação pelas mesmas forças
+
+**Sim**: atende. **Parte**: atende com ressalva. **Não**: não atende. A avaliação é qualitativa, sem medição.
+
+| Alternativa | Evolução de contrato | Efeito único | Desempenho (Q1) | Operação | Integração do parceiro |
+|---|---|---|---|---|---|
+| **REST com OpenAPI** | Parte | Sim | Parte | Sim | Sim |
+| GraphQL e REST | Sim | Sim | Parte | Não | Sim |
+| gRPC | Sim | Sim | Sim | Parte | Não |
+| WebSocket | Não | Parte | Parte | Não | Não |
+
+**O que decide:** operação e parceiro. **Custo aceito:** REST só evolui sem versão nova em mudanças aditivas, e gRPC seria mais eficiente. O efeito único vem da chave de idempotência e quase não diferencia as alternativas.
+
 ## Decisão
 
 - REST com OpenAPI para todos os consumidores; coletores enviam leituras em lote.

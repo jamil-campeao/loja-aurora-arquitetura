@@ -31,6 +31,36 @@ Este registro **complementa** o ADR-001, sem substituí-lo: continua havendo um 
 | Vitrine | Réplica de leitura | Simples | Menos folga para o pico de leitura |
 | Vitrine | Motor de busca | Busca melhor | Operação bem mais cara |
 
+### Comparação pelas mesmas forças
+
+**Sim**: atende. **Parte**: atende com ressalva. **Não**: não atende. A avaliação é qualitativa, sem medição.
+
+**Execução**
+
+| Alternativa | Reserva (Q2) | Vitrine no pico (Q1) | Falha externa | Operação | Dono único |
+|---|---|---|---|---|---|
+| Um processo só | Sim | Parte | Parte | Sim | Sim |
+| **API e worker** | Sim | Parte | Sim | Parte | Sim |
+| Vitrine como serviço | Sim | Sim | Sim | Não | Sim |
+
+**Dados**
+
+| Alternativa | Reserva (Q2) | Vitrine no pico (Q1) | Operação | Dono único |
+|---|---|---|---|---|
+| **Um PostgreSQL, um esquema por módulo** | Sim | Não | Sim | Sim |
+| Um banco por módulo | Parte | Parte | Não | Sim |
+| Persistência poliglota | Sim | Parte | Não | Sim |
+
+**Vitrine**
+
+| Alternativa | Vitrine no pico (Q1) | Operação |
+|---|---|---|
+| **Projeção em Redis** | Sim | Parte |
+| Réplica de leitura | Parte | Sim |
+| Motor de busca | Sim | Não |
+
+**O que decide:** a escolha é do conjunto. O banco único não atende sozinho o pico da vitrine; quem atende é a projeção. **Custo aceito:** mais componentes e o banco como ponto comum de falha.
+
 ## Decisão
 
 - Executar o artefato como **API** e **worker**.

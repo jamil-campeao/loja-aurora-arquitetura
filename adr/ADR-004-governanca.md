@@ -30,6 +30,28 @@ Três times alteram o mesmo backend. Foram necessários dois dias para achar em 
 | Telemetria | Pilha própria | Sem custo por volume | Mais sistemas a operar |
 | Telemetria | Ferramentas do provedor | Integração pronta | Maior dependência |
 
+### Comparação pelas mesmas forças
+
+**Sim**: atende. **Parte**: atende com ressalva. **Não**: não atende. A avaliação é qualitativa, sem medição.
+
+| Tema e alternativa | Rastrear (I6) | Regras sem duplicação | Operação | Credenciais e dados | Versão em produção |
+|---|---|---|---|---|---|
+| Políticas: cada módulo | Não | Não | Parte | Parte | — |
+| Políticas: **gateway e chassi** | Sim | Sim | Parte | Sim | — |
+| Políticas: service mesh | Parte | Parte | Não | Sim | — |
+| Identidade: **gerenciada** | — | Sim | Sim | Sim | — |
+| Identidade: Keycloak | — | Sim | Não | Parte | — |
+| Identidade: própria | — | Parte | Não | Não | — |
+| Borda: **só gateway** | — | Sim | Sim | — | — |
+| Borda: gateway e BFF | — | Parte | Não | — | — |
+| Telemetria: **OpenTelemetry gerenciado** | Sim | — | Sim | Parte | — |
+| Telemetria: pilha própria | Sim | — | Não | Sim | — |
+| Telemetria: do provedor | Parte | — | Sim | Sim | — |
+| Implantação: manual | — | — | Parte | Parte | Não |
+| Implantação: **só pela esteira** | — | — | Sim | Sim | Sim |
+
+**O que decide:** um lugar por regra e pouca operação. **Custo aceito:** a telemetria gerenciada leva dados operacionais a um terceiro, por isso os logs não registram dado pessoal. O travessão indica que a força não distingue as alternativas do tema.
+
 ## Decisão
 
 - Identidade em provedor OIDC gerenciado.

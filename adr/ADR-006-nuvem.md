@@ -29,6 +29,36 @@ O backend tem gateway, API e worker ([ADR-003](ADR-003-servicos-e-dados.md)) e d
 | Publicação | Azul e verde | Volta imediata | Capacidade dobrada na publicação |
 | Publicação | Canário | Detecta defeito com pouco tráfego | Exige automação de análise |
 
+### Comparação pelas mesmas forças
+
+**Sim**: atende. **Parte**: atende com ressalva. **Não**: não atende. A avaliação é qualitativa, sem medição.
+
+**Execução**
+
+| Alternativa | Falha de réplica, nó e zona | Escalar no pico | Publicar e voltar | Operação | Portabilidade e custo |
+|---|---|---|---|---|---|
+| **Kubernetes gerenciado** | Sim | Sim | Sim | Não | Parte |
+| ECS com Fargate | Sim | Sim | Sim | Sim | Não |
+| Plataforma de aplicação | Sim | Sim | Parte | Sim | Não |
+| Uma máquina virtual | Não | Não | Parte | Não | Parte |
+
+**Região**
+
+| Alternativa | Falha de zona | Falha de região | Custo | Operação |
+|---|---|---|---|---|
+| **Uma região, duas ou mais zonas** | Sim | Não | Sim | Sim |
+| Duas regiões | Sim | Sim | Não | Não |
+
+**Publicação**
+
+| Alternativa | Sem perda de capacidade | Retorno rápido | Custo | Operação |
+|---|---|---|---|---|
+| **Gradual** | Sim | Parte | Sim | Sim |
+| Azul e verde | Sim | Sim | Não | Parte |
+| Canário | Sim | Sim | Parte | Não |
+
+**O que decide:** o ECS é melhor em operação, que pesa muito para esta equipe. O Kubernetes foi escolhido pela portabilidade. **Custo aceito:** aprendizado e operação maiores, com o gatilho de revisão abaixo.
+
 ## Decisão
 
 - **EKS** para gateway, API e worker; serviços gerenciados para banco, cache, broker e identidade.
